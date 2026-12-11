@@ -1,0 +1,63 @@
+services:
+  web:
+    image: ${DOCKER_USER:?Allitsd be a DOCKER_USER valtozot}/bevasarlolista-web:1.0
+    ports:
+      - "8080:80"
+    networks:
+      - webnet
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 50M
+
+  app:
+    image: ${DOCKER_USER}/bevasarlolista-app:1.0
+    secrets:
+      - redis_password
+    networks:
+      - webnet
+      - dbnet
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: 100M
+
+  redis:
+    image: redis:7.4-alpine
+    command: sh -c 'redis-server --appendonly yes --requirepass "$$(cat /run/secrets/redis_password)"'
+    secrets:
+      - redis_password
+    volumes:
+      - redis-data:/data
+    networks:
+      - dbnet
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_password)\" --no-auth-warning ping | grep PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints: [node.role == manager]
+
+networks:
+  webnet:
+  dbnet:
+
+volumes:
+  redis-data:
+
+secrets:
+  redis_password:
+    external: true
