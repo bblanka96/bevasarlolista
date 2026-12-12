@@ -103,8 +103,6 @@ cloudflared tunnel --url http://localhost:8080
 
 A parancs kiír egy `https://....trycloudflare.com` címet, ez az alkalmazás nyilvános URL-je.
 
-**Nyilvános URL:** TBA
-
 ## Tesztelés
 
 **1. Funkcionális teszt:** a böngészőben vegyünk fel egy tételt (pl. „tej”), majd frissítsük az
